@@ -46,13 +46,14 @@ enum class HomeRowKind(val key: String, val label: String, val icon: String) {
 
 /** Preset horizontal proportions between the Camera (left) and Home Assistant (right) panels. */
 enum class PanelSplit(val key: String, val label: String, val cameraShare: Float) {
+    Auto("auto", "Auto", 0f),
     Camera40("40-60", "40 / 60", 0.41f),
     Camera50("50-50", "50 / 50", 0.50f),
     Camera60("60-40", "60 / 40", 0.59f),
     Camera70("70-30", "70 / 30", 0.69f);
 
     companion object {
-        fun fromKey(key: String?): PanelSplit = entries.find { it.key == key } ?: Camera60
+        fun fromKey(key: String?): PanelSplit = entries.find { it.key == key } ?: Auto
     }
 }
 
@@ -61,7 +62,7 @@ data class HomeLayoutConfig(
     val visibleRows: Int = 1,
     val rowOrder: List<HomeRowKind> = HomeRowKind.entries,
     val enabledRows: Set<HomeRowKind> = DEFAULT_ENABLED_ROWS,
-    val panelSplit: PanelSplit = PanelSplit.Camera60,
+    val panelSplit: PanelSplit = PanelSplit.Auto,
 ) {
     val clampedVisibleRows: Int get() = visibleRows.coerceIn(MIN_VISIBLE_HOME_ROWS, MAX_VISIBLE_HOME_ROWS)
 

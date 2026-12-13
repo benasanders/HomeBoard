@@ -56,7 +56,8 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.math.roundToInt
 
-// Minimum width reserved for the side panel next to the camera
+// Minimum width reserved for the side panel next to the camera (matches stock 260.dp in Auto mode)
+private val SidePanelWidth = 260.dp
 private val MinSidePanelWidth = 200.dp
 
 class MainActivity : ComponentActivity() {
@@ -146,7 +147,14 @@ class MainActivity : ComponentActivity() {
                 // HomeBoard settings › Background
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    colors = if (blackBackground) SurfaceDefaults.colors(containerColor = Color.Black) else SurfaceDefaults.colors(),
+                    colors = if (blackBackground) {
+                        SurfaceDefaults.colors(
+                            containerColor = Color.Black,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        )
+                    } else {
+                        SurfaceDefaults.colors()
+                    },
                 ) {
                     val all = installed
                     val visible = remember(all, order, hidden) { all?.let { arrange(it, order, hidden) } }
@@ -501,8 +509,12 @@ class MainActivity : ComponentActivity() {
                                         .padding(top = EdgePadding)
                                         .onFocusChanged { middleSelected = it.hasFocus },
                                 ) {
-                                    val targetCameraWidth = (maxWidth - EdgePadding * 3) * homeLayout.panelSplit.cameraShare
-                                    val cameraWidth = minOf(maxHeight * 16f / 9f, targetCameraWidth, maxWidth - EdgePadding * 3 - MinSidePanelWidth)
+                                    val cameraWidth = if (homeLayout.panelSplit == PanelSplit.Auto) {
+                                        minOf(maxHeight * 16f / 9f, maxWidth - EdgePadding * 3 - SidePanelWidth)
+                                    } else {
+                                        val targetCameraWidth = (maxWidth - EdgePadding * 3) * homeLayout.panelSplit.cameraShare
+                                        minOf(maxHeight * 16f / 9f, targetCameraWidth, maxWidth - EdgePadding * 3 - MinSidePanelWidth)
+                                    }
                                     HaAssistantTab(
                                         connection = haConnection,
                                         homeAssistantSet = haServer.isSet,
@@ -528,8 +540,12 @@ class MainActivity : ComponentActivity() {
                                         .onFocusChanged { middleSelected = it.hasFocus },
                                 ) {
                                     // Before Home Assistant is set up, the panel's outline keeps its place
-                                    val targetCameraWidth = (maxWidth - EdgePadding) * homeLayout.panelSplit.cameraShare
-                                    val cameraWidth = minOf(maxHeight * 16f / 9f, targetCameraWidth, maxWidth - MinSidePanelWidth - EdgePadding)
+                                    val cameraWidth = if (homeLayout.panelSplit == PanelSplit.Auto) {
+                                        minOf(maxHeight * 16f / 9f, maxWidth - SidePanelWidth - EdgePadding)
+                                    } else {
+                                        val targetCameraWidth = (maxWidth - EdgePadding) * homeLayout.panelSplit.cameraShare
+                                        minOf(maxHeight * 16f / 9f, targetCameraWidth, maxWidth - MinSidePanelWidth - EdgePadding)
+                                    }
                                     val computedSlot = rowMetrics.firstSlotUnderPanel(maxWidth + EdgePadding * 2, cameraWidth)
                                     SideEffect { firstSlotUnderPanel = computedSlot }
                                     Row(horizontalArrangement = Arrangement.spacedBy(EdgePadding)) {

@@ -1,12 +1,14 @@
 package com.evofactory.homeboard
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.isSpecified
 import androidx.tv.material3.ColorScheme
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
@@ -57,6 +59,7 @@ fun appColorScheme(fontColor: FontColorPreset = FontColorPreset.SoftGray): Color
     }
     return darkColorScheme(
         surfaceVariant = SurfaceBase,
+        onBackground = primaryText,
         onSurface = primaryText,
         onSurfaceVariant = secondaryText,
         inverseSurface = primaryText,
@@ -108,8 +111,9 @@ fun HomeBoardTheme(
     MaterialTheme(
         colorScheme = colors,
         typography = typography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalContentColor provides colors.onSurface, content = content)
+    }
 }
 
 /** A step above surfaceVariant: menus over panels, buttons on dialogs, the card gone into */

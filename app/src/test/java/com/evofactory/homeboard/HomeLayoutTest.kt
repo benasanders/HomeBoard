@@ -108,5 +108,18 @@ class HomeLayoutTest {
         val amberColors = appColorScheme(FontColorPreset.Amber)
         assertNotEquals(defaultColors.onSurface, amberColors.onSurface)
         assertEquals(FontColorPreset.Amber.color, amberColors.onSurface)
+        FontColorPreset.entries.forEach { preset ->
+            val colors = appColorScheme(preset)
+            assertEquals(preset.color, colors.onSurface)
+            assertEquals(preset.color, colors.onBackground)
+        }
+    }
+
+    @Test
+    fun upgradeDefaultsMatchStockAppearance() {
+        val defaults = HomeLayoutConfig()
+        assertEquals(1, defaults.clampedVisibleRows)
+        assertEquals(PanelSplit.Auto, defaults.panelSplit)
+        assertEquals(HomeRowKind.Apps, defaults.orderedEnabledRows.first())
     }
 }
